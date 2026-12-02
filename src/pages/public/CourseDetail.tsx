@@ -113,7 +113,6 @@ const hasTimeComponent = (dateString?: string) => {
   return /[T\s]\d{1,2}:\d{2}/.test(dateString) || /^\d{1,2}:\d{2}/.test(dateString);
 };
 
-// ✅ فرمت تاریخ + ساعت (با پشتیبانی از منطقه زمانی تهران)
 const formatDate = (dateString?: string) => {
   if (!dateString) return "نامشخص";
   try {
@@ -131,14 +130,29 @@ const formatDate = (dateString?: string) => {
       return datePart;
     }
 
-    const timePart = date.toLocaleTimeString("fa-IR", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "Asia/Tehran",
-    });
+    
+    let hours = "";
+    let minutes = "";
 
-    return `${datePart} - ساعت ${timePart}`;
+    // حالت ISO: 2024-05-10T14:30:00 یا 2024-05-10 14:30:00
+    const isoMatch = dateString.match(/[T\s](\d{1,2}):(\d{2})/);
+    if (isoMatch) {
+      hours = isoMatch[1].padStart(2, "0");
+      minutes = isoMatch[2];
+    } else {
+      // حالت فقط ساعت: 14:30
+      const timeOnlyMatch = dateString.match(/^(\d{1,2}):(\d{2})/);
+      if (timeOnlyMatch) {
+        hours = timeOnlyMatch[1].padStart(2, "0");
+        minutes = timeOnlyMatch[2];
+      }
+    }
+
+    if (!hours) {
+      return datePart;
+    }
+
+    return `${datePart} - ساعت ${hours}:${minutes}`;
   } catch {
     return "نامشخص";
   }
