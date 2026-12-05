@@ -183,6 +183,8 @@ export default function Hero() {
 
         sm:px-5
         lg:px-8
+
+        lg:min-h-[100dvh]
       "
     >
       <div className="mx-auto max-w-[1400px]">
