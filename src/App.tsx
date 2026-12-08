@@ -3,8 +3,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { SettingsProvider } from "./contexts/SettingsContext";
 import { HelmetProvider } from "react-helmet-async";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -149,18 +147,6 @@ const MessageList = lazy(
   () => import("./components/admin/Messages/MessageList"),
 );
 
-// QueryClient
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      retry: 2,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-    },
-  },
-});
-
 // Loading fallback
 function PageLoading() {
   return (
@@ -174,7 +160,7 @@ function PageLoading() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <HelmetProvider>
         <SonnerProvider />
           <SettingsProvider>
@@ -588,8 +574,7 @@ function App() {
           </SettingsProvider>
       </HelmetProvider>
 
-      {import.meta.env.DEV && <ReactQueryDevtools />}
-    </QueryClientProvider>
+    </>
   );
 }
 

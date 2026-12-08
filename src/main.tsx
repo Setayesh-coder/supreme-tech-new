@@ -10,7 +10,7 @@ import "./index.css";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 0, // ✅ همیشه تازه
+      staleTime: 5 * 60 * 1000, // ۵ دقیقه: داده تازه تلقی می‌شود (همان مقداری که قبلاً در App موثر بود)
       retry: 2,
       refetchOnWindowFocus: true,
       refetchOnReconnect: true,

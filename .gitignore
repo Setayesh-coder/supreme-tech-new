@@ -58,3 +58,6 @@ prisma/*.sqlite
 *.sql
 *.dump
 backup_*.sql
+
+# Backup files (editor/manual copies)
+*.backup
