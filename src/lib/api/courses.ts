@@ -82,7 +82,6 @@ export const generateSlug = (text: string): string => {
       .replace(/^-+|-+$/g, "") || "بدون-عنوان"
   );
 };
-
 export const coursesAPI = {
   getAll: async (params?: {
     eventId?: string;
@@ -92,7 +91,11 @@ export const coursesAPI = {
   }): Promise<CoursePaginatedResponse> => {
     const token = localStorage.getItem("token") || "";
     const response = await api.get("/courses", {
-      params,
+      params: {
+        page: 1,
+        limit: 100,
+        ...params,
+      },
       headers: { Authorization: `Bearer ${token}` },
     });
     return response.data;
