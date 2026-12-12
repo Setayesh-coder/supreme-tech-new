@@ -102,11 +102,24 @@ export default function Events() {
     fetchEvents();
   }, [currentPage]);
 
+  // رویداد وقتی «تمام‌شده» است که پایان آن گذشته باشد
+  const isPastEvent = (event: Event) => {
+    const end = new Date(event.end_date || event.start_date);
+    return end < new Date();
+  };
+
   const filteredEvents = events
     .filter((event) => {
       if (filter === "featured") return event.featured;
-      if (filter === "upcoming") return new Date(event.start_date) > new Date();
+      if (filter === "upcoming") return !isPastEvent(event); // پیش‌رو + در جریان
+      if (filter === "past") return isPastEvent(event); // آرشیو
       return true;
+    })
+    .sort((a, b) => {
+      // پیش‌رو و در جریان: نزدیک‌ترین اول. آرشیو: جدیدترین اول
+      const diff =
+        new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
+      return filter === "past" ? -diff : diff;
     })
     .filter((event) => {
       if (!searchTerm) return true;
@@ -242,6 +255,16 @@ export default function Events() {
                       }`}
                     >
                       رویدادهای آینده
+                    </button>
+                    <button
+                      onClick={() => setFilter("past")}
+                      className={`px-4 py-2 rounded-lg text-sm transition-all ${
+                        filter === "past"
+                          ? "bg-gray-500/20 text-gray-300 border border-gray-400/30"
+                          : "bg-white/5 text-gray-400 hover:bg-white/10"
+                      }`}
+                    >
+                      آرشیو رویدادها
                     </button>
                     <button
                       onClick={() => setFilter("featured")}
