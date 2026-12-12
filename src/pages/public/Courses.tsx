@@ -101,7 +101,7 @@ export default function Courses() {
   const [searchTerm, setSearchTerm] = useState("");
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [showFilters, setShowFilters] = useState(false);
-  const [filter, setFilter] = useState<"all" | "free" | "paid" | "featured">(
+  const [filter, setFilter] = useState<"all" | "free" | "paid" | "featured" | "past" | "upcoming">(
     "all",
   );
   const [groupBy, setGroupBy] = useState<"event" | "none">("event");
@@ -154,12 +154,21 @@ export default function Courses() {
   /* ------------------------------------------------------------
      Filter courses
   ------------------------------------------------------------ */
+  // دوره‌ی قدیمی: تاریخ پایان گذشته. (بک‌اند باید class_end_date بدهد)
+  const isPastCourse = (course: any) => {
+    const raw = course.class_end_date || course.class_start_date;
+    if (!raw) return false;
+    return new Date(raw) < new Date();
+  };
+
   const filteredCourses = useMemo(() => {
     return courses
       .filter((course) => {
         if (filter === "free") return !course.price || course.price === 0;
         if (filter === "paid") return course.price && course.price > 0;
         if (filter === "featured") return course.featured;
+        if (filter === "past") return isPastCourse(course);
+        if (filter === "upcoming") return !isPastCourse(course);
         return true;
       })
       .filter((course) => {
@@ -332,6 +341,8 @@ export default function Courses() {
                           { key: "free", label: "رایگان" },
                           { key: "paid", label: "پولی" },
                           { key: "featured", label: "ویژه" },
+                          { key: "upcoming", label: "پیش رو و در جریان" },
+                          { key: "past", label: "آرشیو دوره‌ها" },
                         ].map((f) => (
                           <button
                             key={f.key}
