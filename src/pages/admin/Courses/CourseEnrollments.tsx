@@ -6,6 +6,7 @@ import { enrollmentsAPI } from "../../../lib/api/enrollments";
 import { LiquidGlassCard } from "../../../components/ui/LiquidGlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 import PaymentDetailsModal from "../../../components/admin/PaymentDetailsModal";
+import { downloadFile } from "../../../lib/api/downloads";
 import {
   Users,
   ChevronLeft,
@@ -490,15 +491,18 @@ export default function CourseEnrollments() {
         </div>
         <div className="flex items-center gap-2">
           <GlassButton
-            variant="secondary"
+            variant="primary"
             size="sm"
-            icon={<Download className="w-4 h-4" />}
+            icon={<Download size={16} />}
             iconPosition="left"
-            onClick={() => {
-              toast.info("قابلیت خروجی گرفتن در حال توسعه است...");
-            }}
+            onClick={() =>
+              downloadFile(
+                `/enrollments/course/${courseId}/export/excel`,
+                `course-${courseId}.xlsx`,
+              )
+            }
           >
-            خروجی Excel
+            دانلود اکسل
           </GlassButton>
         </div>
       </div>

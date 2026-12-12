@@ -452,7 +452,69 @@ export default function OrdersList() {
             <option value="confirmed">✅ تکمیل شده</option>
           </select>
         </div>
-
+        {/* آمار */}
+        {orders.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+            <LiquidGlassCard
+              className="p-4 text-center"
+              borderRadius="12px"
+              blurIntensity="sm"
+            >
+              <p className="text-2xl font-bold text-white">{orders.length}</p>
+              <p className="text-gray-400 text-sm">کل سفارشات</p>
+            </LiquidGlassCard>
+            <LiquidGlassCard
+              className="p-4 text-center"
+              borderRadius="12px"
+              blurIntensity="sm"
+            >
+              <p className="text-2xl font-bold text-blue-400">
+                {
+                  orders.filter(
+                    (o) =>
+                      o.status?.toLowerCase() === "waiting_for_approval" ||
+                      o.status?.toLowerCase() === "waiting",
+                  ).length
+                }
+              </p>
+              <p className="text-gray-400 text-sm">در انتظار تایید</p>
+            </LiquidGlassCard>
+            <LiquidGlassCard
+              className="p-4 text-center"
+              borderRadius="12px"
+              blurIntensity="sm"
+            >
+              <p className="text-2xl font-bold text-green-400">
+                {
+                  orders.filter(
+                    (o) =>
+                      o.status?.toLowerCase() === "paid" ||
+                      o.status?.toLowerCase() === "confirmed" ||
+                      o.status?.toLowerCase() === "completed",
+                  ).length
+                }
+              </p>
+              <p className="text-gray-400 text-sm">تکمیل شده</p>
+            </LiquidGlassCard>
+            <LiquidGlassCard
+              className="p-4 text-center"
+              borderRadius="12px"
+              blurIntensity="sm"
+            >
+              <p className="text-2xl font-bold text-red-400">
+                {
+                  orders.filter(
+                    (o) =>
+                      o.status?.toLowerCase() === "failed" ||
+                      o.status?.toLowerCase() === "cancelled" ||
+                      o.status?.toLowerCase() === "rejected",
+                  ).length
+                }
+              </p>
+              <p className="text-gray-400 text-sm">ناموفق/رد/لغو شده</p>
+            </LiquidGlassCard>
+          </div>
+        )}
         {error && (
           <div className="bg-red-500/20 border border-red-500/50 text-red-200 p-3 rounded-xl">
             ❌ {error}
@@ -687,70 +749,6 @@ export default function OrdersList() {
                 </LiquidGlassCard>
               );
             })}
-          </div>
-        )}
-
-        {/* آمار */}
-        {orders.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-            <LiquidGlassCard
-              className="p-4 text-center"
-              borderRadius="12px"
-              blurIntensity="sm"
-            >
-              <p className="text-2xl font-bold text-white">{orders.length}</p>
-              <p className="text-gray-400 text-sm">کل سفارشات</p>
-            </LiquidGlassCard>
-            <LiquidGlassCard
-              className="p-4 text-center"
-              borderRadius="12px"
-              blurIntensity="sm"
-            >
-              <p className="text-2xl font-bold text-blue-400">
-                {
-                  orders.filter(
-                    (o) =>
-                      o.status?.toLowerCase() === "waiting_for_approval" ||
-                      o.status?.toLowerCase() === "waiting",
-                  ).length
-                }
-              </p>
-              <p className="text-gray-400 text-sm">در انتظار تایید</p>
-            </LiquidGlassCard>
-            <LiquidGlassCard
-              className="p-4 text-center"
-              borderRadius="12px"
-              blurIntensity="sm"
-            >
-              <p className="text-2xl font-bold text-green-400">
-                {
-                  orders.filter(
-                    (o) =>
-                      o.status?.toLowerCase() === "paid" ||
-                      o.status?.toLowerCase() === "confirmed" ||
-                      o.status?.toLowerCase() === "completed",
-                  ).length
-                }
-              </p>
-              <p className="text-gray-400 text-sm">تکمیل شده</p>
-            </LiquidGlassCard>
-            <LiquidGlassCard
-              className="p-4 text-center"
-              borderRadius="12px"
-              blurIntensity="sm"
-            >
-              <p className="text-2xl font-bold text-red-400">
-                {
-                  orders.filter(
-                    (o) =>
-                      o.status?.toLowerCase() === "failed" ||
-                      o.status?.toLowerCase() === "cancelled" ||
-                      o.status?.toLowerCase() === "rejected",
-                  ).length
-                }
-              </p>
-              <p className="text-gray-400 text-sm">ناموفق/رد/لغو شده</p>
-            </LiquidGlassCard>
           </div>
         )}
       </div>

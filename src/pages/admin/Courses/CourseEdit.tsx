@@ -18,7 +18,8 @@ import {
   User,
   Clock,
   DollarSign,
-  Percent,Hash
+  Percent,
+  Hash,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -57,7 +58,8 @@ export default function CourseEdit() {
     event_id: "",
     registration_start_date: "",
     registration_end_date: "",
-    class_start_date: "",sort_order: 0,
+    class_start_date: "",
+    sort_order: 0,
   });
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>("");
@@ -89,7 +91,8 @@ export default function CourseEdit() {
           event_id: course.event_id || "",
           registration_start_date: course.registration_start_date || "",
           registration_end_date: course.registration_end_date || "",
-          class_start_date: course.class_start_date || "",sort_order: (course as any).sort_order || 0,
+          class_start_date: course.class_start_date || "",
+          sort_order: (course as any).sort_order || 0,
         });
 
         if (course.cover_image) {
@@ -216,7 +219,7 @@ export default function CourseEdit() {
         duration_hours: Number(formData.duration_hours) || undefined,
         instructor_name: formData.instructor_name?.trim() || undefined,
         is_active: formData.is_active,
-        event_id: formData.event_id || undefined,
+        event_id: formData.event_id || null,
         registration_start_date: formData.registration_start_date || undefined,
         registration_end_date: formData.registration_end_date || undefined,
         class_start_date: formData.class_start_date || undefined,
@@ -603,24 +606,24 @@ export default function CourseEdit() {
                 دوره فعال باشد
               </label>
             </div>
-<div>
-  <label className="block text-sm font-medium text-white/80 mb-2 flex items-center gap-2">
-    <Hash className="w-4 h-4 text-blue-400" />
-    ترتیب نمایش (عدد کوچکتر = بالاتر)
-  </label>
-  <input
-    type="number"
-    name="sort_order"
-    value={formData.sort_order}
-    onChange={handleChange}
-    min="0"
-    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-gray-400 focus:outline-none focus:border-blue-500 transition-colors"
-    placeholder="مثلاً: 1"
-  />
-  <p className="text-xs text-gray-500 mt-1">
-    عدد کمتر = نمایش بالاتر در لیست
-  </p>
-</div>
+            <div>
+              <label className="block text-sm font-medium text-white/80 mb-2 flex items-center gap-2">
+                <Hash className="w-4 h-4 text-blue-400" />
+                ترتیب نمایش (عدد کوچکتر = بالاتر)
+              </label>
+              <input
+                type="number"
+                name="sort_order"
+                value={formData.sort_order}
+                onChange={handleChange}
+                min="0"
+                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-gray-400 focus:outline-none focus:border-blue-500 transition-colors"
+                placeholder="مثلاً: 1"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                عدد کمتر = نمایش بالاتر در لیست
+              </p>
+            </div>
             {/* دکمه‌ها */}
             <div className="flex gap-3 pt-4 border-t border-white/10">
               <GlassButton

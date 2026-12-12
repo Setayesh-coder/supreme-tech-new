@@ -8,25 +8,22 @@ import { coursesAPI } from "../../lib/api/courses";
 import { enrollmentsAPI } from "../../lib/api/enrollments";
 import { useCart } from "../../hooks/useCart";
 import CoursePreRegisterModal from "../course/CoursePreRegisterModal";
+import { isRegistrationClosed } from "../../lib/courseRules";
 import {
   ShoppingBag,
   CheckCircle,
   Loader2,
   User,
   Clock,
-  Star,
   Award,
   ShoppingCart,
   Timer,
   X,
   Calendar,
-  // Zap,
-  TrendingUp,
   Users,
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Sparkles,
   Grid3x3,
   List,
   Play,
@@ -108,315 +105,241 @@ const GridCourseCard = ({
   formatDate,
 }: any) => {
   const hasDiscount = course.discountAmount > 0;
-  const isAvailable = !course.userEnrolled && !course.isPast && !course.isFull;
+  const isAvailable =
+    !course.userEnrolled &&
+    !course.isPast &&
+    !course.isFull &&
+    !course.isRegistrationClosed;
   const hasCapacity = course.capacity > 0;
-  const enrolledPercent = hasCapacity
-    ? Math.round((course.enrolledCount / course.capacity) * 100)
-    : 0;
+
+  const status = course.isConfirmed
+    ? {
+        text: "ثبت‌نام شده",
+        cls: "text-green-400 bg-green-500/15 border-green-500/20",
+      }
+    : course.isWaiting
+      ? {
+          text: "در انتظار",
+          cls: "text-yellow-400 bg-yellow-500/15 border-yellow-500/20",
+        }
+      : course.isInCart || course.isPending
+        ? {
+            text: "در سبد خرید",
+            cls: "text-blue-400 bg-blue-500/15 border-blue-500/20",
+          }
+        : course.isPast
+          ? {
+              text: "پایان یافته",
+              cls: "text-gray-400 bg-gray-500/15 border-gray-500/20",
+            }
+          : course.isRegistrationClosed
+            ? {
+                text: "مهلت ثبت‌نام تمام شد",
+                cls: "text-orange-400 bg-orange-500/15 border-orange-500/20",
+              }
+            : course.isFull
+              ? {
+                  text: "تکمیل ظرفیت",
+                  cls: "text-red-400 bg-red-500/15 border-red-500/20",
+                }
+              : null;
+
+  const metaPill =
+    "flex items-center gap-1 bg-white/5 px-2 py-1 rounded-full text-xs text-gray-400";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      whileHover={{ y: -8 }}
+      transition={{ duration: 0.3 }}
       className="h-full"
     >
       <LiquidGlassCard
-        className="p-0 overflow-hidden flex flex-col h-full group cursor-pointer relative"
+        className="p-0 overflow-hidden flex flex-col h-full group cursor-pointer"
         borderRadius="24px"
         blurIntensity="lg"
         glowIntensity="sm"
         onClick={() => onCourseClick(course.slug)}
       >
-        {/* ===== بخش تصویر با نسبت ثابت ===== */}
-        <div className="relative w-full aspect-[16/10] overflow-hidden flex-shrink-0">
+        {/* تصویر */}
+        <div className="relative aspect-video overflow-hidden">
           <SafeImage
             src={course.image || course.cover_image}
             alt={course.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-
-          {/* نشان‌ها */}
-          <div className="absolute top-3 right-3 left-3 flex flex-wrap gap-2 justify-end">
-            {course.isFeatured && (
-              <motion.span
-                initial={{ scale: 0, rotate: -10 }}
-                animate={{ scale: 1, rotate: 0 }}
-                className="px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-black shadow-lg flex items-center gap-1"
-              >
-                <Flame className="w-3 h-3" />
-                ویژه
-              </motion.span>
-            )}
-            {course.level && (
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/90 text-white backdrop-blur-sm shadow-lg flex items-center gap-1">
-                <Star className="w-3 h-3" />
-                {course.level === "BEGINNER" && "مبتدی"}
-                {course.level === "INTERMEDIATE" && "متوسط"}
-                {course.level === "ADVANCED" && "پیشرفته"}
-                {course.level === "EXPERT" && "حرفه‌ای"}
-              </span>
-            )}
-            {hasDiscount && (
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg flex items-center gap-1 animate-pulse">
-                <Gift className="w-3 h-3" />
-                {course.discount_type === "PERCENT"
-                  ? `${course.discountPercent}%`
-                  : formatPrice(course.discountAmount)}
-              </span>
-            )}
-          </div>
-
-          {/* وضعیت ظرفیت و تاریخ */}
-          <div className="absolute bottom-3 right-3 left-3 flex justify-between items-end">
-            {hasCapacity && (
-              <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                <Users className="w-4 h-4 text-blue-400" />
-                <span className="text-white text-sm font-medium">
-                  {course.enrolledCount || 0}/{course.capacity}
-                </span>
-                {enrolledPercent > 80 && (
-                  <span className="text-xs text-orange-400 bg-orange-500/20 px-1.5 py-0.5 rounded-full">
-                    {enrolledPercent}%
-                  </span>
-                )}
-              </div>
-            )}
-            {course.class_start_date && (
-              <div className="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                <Calendar className="w-4 h-4 text-blue-400" />
-                <span className="text-white text-sm">
-                  {formatDate(course.class_start_date)}
-                </span>
-              </div>
-            )}
-          </div>
+          {course.isFeatured && (
+            <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-400 text-black">
+              ویژه
+            </span>
+          )}
+          {hasDiscount && (
+            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold bg-green-500 text-white">
+              {course.discount_type === "PERCENT"
+                ? `${course.discountPercent}%`
+                : formatPrice(course.discountAmount)}
+            </span>
+          )}
         </div>
 
-        {/* ===== محتوای کارت با ارتفاع ثابت ===== */}
-        <div className="p-5 flex-1 flex flex-col min-h-[220px]">
-          {/* عنوان و توضیحات - فضای ثابت */}
-          <div className="flex-1">
-            <h4 className="text-lg font-bold text-white mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors min-h-[56px]">
-              {course.title}
-            </h4>
-            {course.description && (
-              <p className="text-gray-400 text-sm line-clamp-2 mb-3 min-h-[40px]">
-                {course.description}
-              </p>
+        {/* محتوا */}
+        <div className="p-4 flex flex-col flex-1 gap-3">
+          <h4 className="text-base font-bold text-white line-clamp-2 group-hover:text-blue-400 transition-colors">
+            {course.title}
+          </h4>
+
+          <div className="flex flex-wrap gap-2">
+            {course.instructor_name && (
+              <span className={metaPill}>
+                <User size={12} className="text-blue-400" />
+                {course.instructor_name}
+              </span>
             )}
-
-            {/* اطلاعات دوره - با فاصله ثابت */}
-            <div className="flex flex-wrap gap-2 text-sm text-gray-400 min-h-[32px]">
-              {course.instructor_name && (
-                <div className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-full">
-                  <User size={14} className="text-blue-400" />
-                  <span className="text-xs">{course.instructor_name}</span>
-                </div>
-              )}
-              {course.duration && (
-                <div className="flex items-center gap-1.5 bg-white/5 px-2.5 py-1 rounded-full">
-                  <Clock size={14} className="text-blue-400" />
-                  <span className="text-xs">{course.duration}</span>
-                </div>
-              )}
-            </div>
+            {course.duration && (
+              <span className={metaPill}>
+                <Clock size={12} className="text-blue-400" />
+                {course.duration}
+              </span>
+            )}
+            {hasCapacity && (
+              <span className={metaPill}>
+                <Users size={12} className="text-blue-400" />
+                {course.enrolledCount || 0}/{course.capacity}
+              </span>
+            )}
+            {course.class_start_date && (
+              <span className={metaPill}>
+                <Calendar size={12} className="text-blue-400" />
+                {formatDate(course.class_start_date)}
+              </span>
+            )}
           </div>
 
-          {/* خط جداکننده */}
-          <div className="border-t border-white/10 my-3" />
-
-          {/* قیمت و دکمه - بخش پایین ثابت */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-bold text-white">
-                    {formatPrice(course.price)}
-                  </span>
-                  {hasDiscount && course.original_price > course.price && (
-                    <span className="text-sm text-gray-500 line-through">
-                      {formatPrice(course.original_price)}
-                    </span>
-                  )}
-                </div>
-                {hasDiscount && (
-                  <motion.span
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="text-xs text-green-400 flex items-center gap-1"
-                  >
-                    <TrendingUp size={12} />
-                    {course.discount_type === "PERCENT"
-                      ? `${course.discountPercent}% تخفیف`
-                      : `${formatPrice(course.discountAmount)} تخفیف`}
-                  </motion.span>
-                )}
-              </div>
-
-              {/* وضعیت - با عرض ثابت */}
-              <div className="flex-shrink-0 min-w-[80px] text-left">
-                {course.isConfirmed ? (
-                  <span className="text-green-400 text-xs flex items-center gap-1 bg-green-500/15 px-2.5 py-1 rounded-full border border-green-500/20">
-                    <CheckCircle size={14} />
-                    ثبت‌نام شده
-                  </span>
-                ) : course.isWaiting ? (
-                  <span className="text-yellow-400 text-xs flex items-center gap-1 bg-yellow-500/15 px-2.5 py-1 rounded-full border border-yellow-500/20">
-                    <Timer size={14} />
-                    در انتظار
-                  </span>
-                ) : course.isPending || course.isInCart ? (
-                  <span className="text-blue-400 text-xs flex items-center gap-1 bg-blue-500/15 px-2.5 py-1 rounded-full border border-blue-500/20">
-                    <ShoppingCart size={14} />
-                    در سبد خرید
-                  </span>
-                ) : course.isPast ? (
-                  <span className="text-gray-500 text-xs bg-gray-500/15 px-2.5 py-1 rounded-full border border-gray-500/20">
-                    پایان یافته
-                  </span>
-                ) : course.isFull ? (
-                  <span className="text-red-400 text-xs bg-red-500/15 px-2.5 py-1 rounded-full border border-red-500/20">
-                    تکمیل ظرفیت
-                  </span>
-                ) : null}
-              </div>
-            </div>
-
-            {/* دکمه‌ها */}
-            <div onClick={(e) => e.stopPropagation()}>
-              {isAvailable && (
-                <>
-                  {course.isInCart ? (
-                    <GlassButton
-                      variant="primary"
-                      size="sm"
-                      fullWidth
-                      onClick={onGoToCart}
-                      icon={<ShoppingCart className="w-4 h-4" />}
-                      iconPosition="left"
-                      className="bg-gradient-to-r from-blue-500/20 to-blue-600/20 hover:from-blue-500/30 hover:to-blue-600/30 text-blue-400 border-blue-500/30"
-                    >
-                      مشاهده سبد خرید
-                    </GlassButton>
-                  ) : (
-                    <GlassButton
-                      variant="primary"
-                      size="sm"
-                      fullWidth
-                      loading={isEnrolling === course.id}
-                      onClick={() => onAddToCart(course.id, course.title)}
-                      icon={
-                        isEnrolling === course.id ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <ShoppingBag className="w-4 h-4" />
-                        )
-                      }
-                      iconPosition="left"
-                      className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg shadow-blue-500/25 transition-all duration-300"
-                    >
-                      {isEnrolling === course.id
-                        ? "در حال ثبت..."
-                        : "افزودن به سبد خرید"}
-                    </GlassButton>
-                  )}
-                </>
-              )}
-
-              {course.isConfirmed && (
-                <button
-                  onClick={() => onToggleExpand(course.id)}
-                  className="w-full text-blue-400 hover:text-blue-300 transition-all text-sm flex items-center justify-center gap-2 py-2.5 px-4 bg-blue-500/10 hover:bg-blue-500/20 rounded-xl border border-blue-500/20 hover:border-blue-500/40"
-                >
-                  <BookOpen size={16} />
-                  {isExpanded ? "بستن جلسات" : "مشاهده جلسات"}
-                  {isExpanded ? (
-                    <ChevronUp size={16} />
-                  ) : (
-                    <ChevronDown size={16} />
-                  )}
-                </button>
-              )}
-
-              {course.isWaiting && (
-                <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-3 text-center">
-                  <p className="text-yellow-400 text-xs flex items-center justify-center gap-2">
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                    در انتظار تایید ادمین
-                  </p>
-                </div>
+          {/* قیمت و وضعیت */}
+          <div className="mt-auto pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <div className="flex flex-col">
+              <span className="text-lg font-bold text-white">
+                {formatPrice(course.price)}
+              </span>
+              {hasDiscount && course.original_price > course.price && (
+                <span className="text-xs text-gray-500 line-through">
+                  {formatPrice(course.original_price)}
+                </span>
               )}
             </div>
+            {status && (
+              <span
+                className={`text-xs px-2.5 py-1 rounded-full border ${status.cls}`}
+              >
+                {status.text}
+              </span>
+            )}
+          </div>
 
-            {/* جلسات */}
-            <AnimatePresence>
-              {isExpanded && course.isConfirmed && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden"
+          {/* دکمه‌ها */}
+          <div onClick={(e) => e.stopPropagation()}>
+            {isAvailable &&
+              (course.isInCart ? (
+                <GlassButton
+                  variant="primary"
+                  size="sm"
+                  fullWidth
+                  onClick={onGoToCart}
+                  icon={<ShoppingCart className="w-4 h-4" />}
+                  iconPosition="left"
                 >
-                  <div className="mt-3 pt-3 border-t border-white/10 space-y-2">
-                    <h5 className="text-xs font-medium text-gray-400 mb-2 flex items-center gap-2">
-                      <Sparkles size={12} className="text-blue-400" />
-                      جلسات دوره
-                    </h5>
-                    {course.sessions && course.sessions.length > 0 ? (
-                      course.sessions.slice(0, 3).map((session: any) => (
-                        <div
-                          key={session.id}
-                          className="bg-white/5 hover:bg-white/10 rounded-lg p-3 transition-all"
-                        >
-                          <div className="flex justify-between items-start">
-                            <h6 className="text-sm text-white font-medium">
-                              {session.title}
-                            </h6>
-                            <span className="text-xs text-gray-500">
-                              {new Date(session.date).toLocaleDateString(
-                                "fa-IR",
-                              )}
-                            </span>
-                          </div>
-                          {session.meetingLink && (
-                            <a
-                              href={session.meetingLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 mt-1"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Play size={12} />
-                              ورود به جلسه
-                            </a>
-                          )}
-                        </div>
-                      ))
+                  مشاهده سبد خرید
+                </GlassButton>
+              ) : (
+                <GlassButton
+                  variant="primary"
+                  size="sm"
+                  fullWidth
+                  loading={isEnrolling === course.id}
+                  onClick={() => onAddToCart(course.id, course.title)}
+                  icon={
+                    isEnrolling === course.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <p className="text-xs text-gray-500 text-center py-2">
-                        هنوز جلسه‌ای تعیین نشده
-                      </p>
-                    )}
-                    {course.sessions?.length > 3 && (
-                      <p className="text-xs text-gray-500 text-center">
-                        +{course.sessions.length - 3} جلسه دیگر
-                      </p>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                      <ShoppingBag className="w-4 h-4" />
+                    )
+                  }
+                  iconPosition="left"
+                >
+                  {isEnrolling === course.id
+                    ? "در حال ثبت..."
+                    : "افزودن به سبد خرید"}
+                </GlassButton>
+              ))}
+
+            {course.isConfirmed && (
+              <button
+                onClick={() => onToggleExpand(course.id)}
+                className="w-full text-blue-400 hover:text-blue-300 text-sm flex items-center justify-center gap-2 py-2.5 bg-blue-500/10 hover:bg-blue-500/20 rounded-xl border border-blue-500/20"
+              >
+                <BookOpen size={16} />
+                {isExpanded ? "بستن جلسات" : "مشاهده جلسات"}
+                {isExpanded ? (
+                  <ChevronUp size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
+              </button>
+            )}
           </div>
+
+          {/* جلسات */}
+          <AnimatePresence>
+            {isExpanded && course.isConfirmed && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="pt-3 border-t border-white/10 space-y-2">
+                  {course.sessions && course.sessions.length > 0 ? (
+                    course.sessions.slice(0, 3).map((session: any) => (
+                      <div
+                        key={session.id}
+                        className="bg-white/5 rounded-lg p-3"
+                      >
+                        <div className="flex justify-between items-start">
+                          <h6 className="text-sm text-white font-medium">
+                            {session.title}
+                          </h6>
+                          <span className="text-xs text-gray-500">
+                            {new Date(session.date).toLocaleDateString("fa-IR")}
+                          </span>
+                        </div>
+                        {session.meetingLink && (
+                          <a
+                            href={session.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-blue-400 flex items-center gap-1 mt-1"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Play size={12} />
+                            ورود به جلسه
+                          </a>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-xs text-gray-500 text-center py-2">
+                      هنوز جلسه‌ای تعیین نشده
+                    </p>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </LiquidGlassCard>
     </motion.div>
   );
 };
-
 // ============================================================
 // ✅ کامپوننت CourseCard - نسخه List (بهبودیافته)
 // ============================================================
@@ -430,7 +353,11 @@ const ListCourseCard = ({
   formatDate,
 }: any) => {
   const hasDiscount = course.discountAmount > 0;
-  const isAvailable = !course.userEnrolled && !course.isPast && !course.isFull;
+  const isAvailable =
+    !course.userEnrolled &&
+    !course.isPast &&
+    !course.isFull &&
+    !course.isRegistrationClosed;
   const hasCapacity = course.capacity > 0;
 
   return (
@@ -576,9 +503,9 @@ const ListCourseCard = ({
                     پایان یافته
                   </span>
                 )}
-                {course.isFull && (
-                  <span className="text-red-400 text-xs bg-red-500/10 px-3 py-1.5 rounded-lg">
-                    تکمیل ظرفیت
+                {course.isRegistrationClosed && (
+                  <span className="text-orange-400 text-xs bg-orange-500/10 px-3 py-1.5 rounded-lg">
+                    مهلت ثبت‌نام تمام شد
                   </span>
                 )}
               </div>
@@ -846,7 +773,8 @@ export default function CourseList({ eventId, eventTitle }: CourseListProps) {
       const isFull =
         (course.enrolledCount || 0) >= (course.capacity || 0) &&
         course.capacity > 0;
-      const isPast = course.endDate && new Date(course.endDate) < new Date();
+      const isPast = !!course.endDate && new Date(course.endDate) < new Date();
+      const isRegistrationClosedNow = isRegistrationClosed(course);
       const isPending = course.enrollmentStatus === "PENDING";
       const isWaiting = course.enrollmentStatus === "WAITING";
       const isConfirmed = course.enrollmentStatus === "CONFIRMED";
@@ -860,6 +788,7 @@ export default function CourseList({ eventId, eventTitle }: CourseListProps) {
         isPending,
         isWaiting,
         isConfirmed,
+        isRegistrationClosed: isRegistrationClosedNow,
         discountAmount,
         discountPercent,
       };

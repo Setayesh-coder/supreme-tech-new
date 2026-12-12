@@ -5,6 +5,7 @@ import { AdminLayout } from "../../../components/admin/AdminLayout";
 import { LiquidGlassCard } from "../../../components/ui/LiquidGlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 import { usersAPI } from "../../../lib/api/users";
+import { downloadFile } from "../../../lib/api/downloads";
 // import { authAPI } from "../../../lib/api";
 import {
   Users,
@@ -23,6 +24,7 @@ import {
   Briefcase,
   MapPin,
   Clock,
+  Download,
 } from "lucide-react";
 import { AdminListSkeleton } from "../../../components/skeletons/AdminListSkeleton";
 import { toast } from "sonner";
@@ -249,6 +251,15 @@ export default function UserList() {
               className="!px-3 !py-2 text-sm"
             >
               فیلتر
+            </GlassButton>
+            <GlassButton
+              variant="primary"
+              size="sm"
+              icon={<Download size={16} />}
+              iconPosition="left"
+              onClick={() => downloadFile("/users/export/excel", "users.xlsx")}
+            >
+              دانلود اکسل
             </GlassButton>
           </div>
         </div>
