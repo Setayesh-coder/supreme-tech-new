@@ -1,4 +1,3 @@
-// src/pages/public/EventDetail.tsx
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { eventsAPI } from "../../lib/api/events";
@@ -28,6 +27,7 @@ import { EventDetailSkeleton } from "../../components/skeletons/EventDetailSkele
 import CountdownTimer from "../../components/ui/CountdownTimer";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getImageUrl } from "../../lib/constants";
 
 interface Event {
   id: string;
@@ -55,14 +55,6 @@ interface Event {
 }
 
 
-const getImageUrl = (imagePath?: string) => {
-  if (!imagePath) return null;
-  if (imagePath.startsWith("http")) return imagePath;
-  if (imagePath.startsWith("/")) {
-    return imagePath;
-  }
-  return `/${imagePath}`;
-};
 
 const getEventTypeLabel = (type: string) => {
   const types: { [key: string]: string } = {
