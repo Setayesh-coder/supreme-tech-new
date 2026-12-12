@@ -38,13 +38,13 @@ api.interceptors.response.use(
       // ✅ فقط اگه توکن وجود داشت و کاربر در صفحه لاگین نیست، به لاگین بفرست
       // ❌ این کار رو نکن: window.location.href = "/admin/login";
       // ✅ این کار رو بکن: فقط در صورتی که کاربر در مسیر محافظت‌شده هست
+      // ✅ فقط مسیرهای خصوصی (ادمین و پروفایل) به لاگین هدایت می‌شوند.
+      // صفحات عمومی مثل /events و /courses هرگز به لاگین نمی‌روند.
+      const path = window.location.pathname;
       const isProtectedRoute =
-        !window.location.pathname.includes("/login") &&
-        !window.location.pathname.includes("/register") &&
-        !window.location.pathname.includes("/forgot-password");
+        path.startsWith("/admin") || path.startsWith("/profile");
 
-      // ✅ فقط در صورت محافظت‌شده بودن مسیر، به لاگین هدایت کن
-      if (isProtectedRoute) {
+      if (isProtectedRoute && !path.includes("/login")) {
         // تشخیص مسیر ادمین
         if (window.location.pathname.startsWith("/admin")) {
           window.location.href = "/admin/login";
