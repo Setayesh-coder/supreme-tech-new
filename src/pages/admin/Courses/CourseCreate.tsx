@@ -22,7 +22,7 @@ import {
   Hash,
 } from "lucide-react";
 import { toast } from "sonner";
-
+import { toTehranIso } from "../../../shared/lib/dateTime";
 interface Event {
   id: string;
   title: string;
@@ -149,7 +149,6 @@ export default function CourseCreate() {
         }
       }
 
-    
       const courseData = {
         title: formData.title.trim(),
         price: 0,
@@ -169,15 +168,18 @@ export default function CourseCreate() {
           instructor_name: formData.instructor_name.trim(),
         }),
         ...(formData.event_id && { event_id: formData.event_id }),
-        ...(formData.registration_start_date && {
-          registration_start_date: formData.registration_start_date,
-        }),
-        ...(formData.registration_end_date && {
-          registration_end_date: formData.registration_end_date,
-        }),
-        ...(formData.class_start_date && {
-          class_start_date: formData.class_start_date,
-        }),sort_order: Number(formData.sort_order) || 0,
+        registration_start_date: toTehranIso(formData.registration_start_date),
+        registration_end_date: toTehranIso(formData.registration_end_date),
+        class_start_date: toTehranIso(formData.class_start_date),
+        // ...(formData.registration_start_date && {
+        //   registration_start_date: formData.registration_start_date,
+        // }),
+        // ...(formData.registration_end_date && {
+        //   registration_end_date: formData.registration_end_date,
+        // }),
+        // ...(formData.class_start_date && {
+        //   class_start_date: formData.class_start_date,
+        // }),sort_order: Number(formData.sort_order) || 0,
       };
 
       console.log("📤 ارسال داده به بک‌اند:", courseData);
@@ -352,7 +354,7 @@ export default function CourseCreate() {
                 rows={3}
                 className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-gray-400 focus:outline-none focus:border-blue-500 transition-colors resize-none whitespace-pre-wrap"
                 placeholder="توضیحات کامل دوره را وارد کنید..."
-                  style={{ whiteSpace: "pre-wrap" }}
+                style={{ whiteSpace: "pre-wrap" }}
               />
             </div>
 
@@ -536,24 +538,24 @@ export default function CourseCreate() {
                 دوره فعال باشد
               </label>
             </div>
-<div>
-  <label className="block text-sm font-medium text-white/80 mb-2 flex items-center gap-2">
-    <Hash className="w-4 h-4 text-blue-400" />
-    ترتیب نمایش (عدد کوچکتر = بالاتر)
-  </label>
-  <input
-    type="number"
-    name="sort_order"
-    value={formData.sort_order}
-    onChange={handleChange}
-    min="0"
-    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-gray-400 focus:outline-none focus:border-blue-500 transition-colors"
-    placeholder="مثلاً: 1"
-  />
-  <p className="text-xs text-gray-500 mt-1">
-    عدد کمتر = نمایش بالاتر در لیست
-  </p>
-</div>
+            <div>
+              <label className="block text-sm font-medium text-white/80 mb-2 flex items-center gap-2">
+                <Hash className="w-4 h-4 text-blue-400" />
+                ترتیب نمایش (عدد کوچکتر = بالاتر)
+              </label>
+              <input
+                type="number"
+                name="sort_order"
+                value={formData.sort_order}
+                onChange={handleChange}
+                min="0"
+                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder:text-gray-400 focus:outline-none focus:border-blue-500 transition-colors"
+                placeholder="مثلاً: 1"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                عدد کمتر = نمایش بالاتر در لیست
+              </p>
+            </div>
             {/* دکمه‌ها */}
             <div className="flex gap-3 pt-4 border-t border-white/10">
               <GlassButton

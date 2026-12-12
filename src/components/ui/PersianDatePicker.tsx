@@ -224,15 +224,6 @@ export const PersianDatePicker = ({
     setIsOpen(false);
   };
 
-  // انتخاب سریع سال‌های نزدیک به امروز
-  // const handleQuickYearSelect = (yearOffset: number) => {
-  //   const current = getCurrentPersianDate();
-  //   const targetYear = current.year + yearOffset;
-  //   if (targetYear >= 1300 && targetYear <= 1500) {
-  //     setCurrentYear(targetYear);
-  //   }
-  // };
-
   const handleTodayClick = () => {
     const today = getCurrentPersianDateString();
     let gregorianDate = persianToGregorian(today);

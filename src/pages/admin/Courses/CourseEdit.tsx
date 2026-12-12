@@ -8,6 +8,7 @@ import { coursesAPI, generateSlug } from "../../../lib/api/courses";
 import { eventsAPI } from "../../../lib/api/events";
 import { uploadAPI } from "../../../lib/api/upload";
 import { PersianDatePicker } from "../../../components/ui/PersianDatePicker";
+import { toTehranIso } from "../../../shared/lib/dateTime";
 import {
   ArrowLeft,
   Save,
@@ -220,9 +221,9 @@ export default function CourseEdit() {
         instructor_name: formData.instructor_name?.trim() || undefined,
         is_active: formData.is_active,
         event_id: formData.event_id || null,
-        registration_start_date: formData.registration_start_date || undefined,
-        registration_end_date: formData.registration_end_date || undefined,
-        class_start_date: formData.class_start_date || undefined,
+        registration_start_date: toTehranIso(formData.registration_start_date),
+        registration_end_date: toTehranIso(formData.registration_end_date),
+        class_start_date: toTehranIso(formData.class_start_date),
         sort_order: Number(formData.sort_order) || 0,
       };
 
@@ -288,6 +289,19 @@ export default function CourseEdit() {
     } finally {
       setLoading(false);
     }
+    // در CourseCreate.tsx و CourseEdit.tsx، داخل handleSubmit قبل از coursesAPI.create
+    console.log(
+      "🗓️ registration_start_date:",
+      JSON.stringify(formData.registration_start_date),
+    );
+    console.log(
+      "🗓️ registration_end_date:  ",
+      JSON.stringify(formData.registration_end_date),
+    );
+    console.log(
+      "🗓️ class_start_date:       ",
+      JSON.stringify(formData.class_start_date),
+    );
   };
 
   if (fetching) {

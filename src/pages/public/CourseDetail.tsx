@@ -110,7 +110,9 @@ const getImageUrl = (imagePath?: string) => {
 // ✅ تشخیص وجود ساعت در رشته تاریخ
 const hasTimeComponent = (dateString?: string) => {
   if (!dateString) return false;
-  return /[T\s]\d{1,2}:\d{2}/.test(dateString) || /^\d{1,2}:\d{2}/.test(dateString);
+  return (
+    /[T\s]\d{1,2}:\d{2}/.test(dateString) || /^\d{1,2}:\d{2}/.test(dateString)
+  );
 };
 
 const formatDate = (dateString?: string) => {
@@ -130,7 +132,6 @@ const formatDate = (dateString?: string) => {
       return datePart;
     }
 
-    
     let hours = "";
     let minutes = "";
 
@@ -222,13 +223,21 @@ export default function CourseDetail() {
         const foundCourse = await coursesAPI.getBySlug(slug);
 
         console.log("داده‌های دریافتی از بک‌اند:", foundCourse);
-        console.log("قیمت اصلی (original_price):", (foundCourse as any).original_price);
+        console.log(
+          "قیمت اصلی (original_price):",
+          (foundCourse as any).original_price,
+        );
         console.log("قیمت (price):", foundCourse.price);
-        console.log("تخفیف (discount_value):", (foundCourse as any).discount_value);
+        console.log(
+          "تخفیف (discount_value):",
+          (foundCourse as any).discount_value,
+        );
         console.log("تمام کلیدها:", Object.keys(foundCourse));
 
         if (foundCourse) {
-          const { enrolled, status } = await checkUserEnrollment(foundCourse.id);
+          const { enrolled, status } = await checkUserEnrollment(
+            foundCourse.id,
+          );
 
           const originalPrice =
             (foundCourse as any).original_price ||
@@ -313,8 +322,7 @@ export default function CourseDetail() {
         (course.enrolledCount || 0) >= (course.capacity || 0) &&
         course.capacity > 0,
       isPast: !!courseEnd && courseEnd < now,
-      isActive:
-        course.is_active && !(courseEnd && courseEnd < now),
+      isActive: course.is_active && !(courseEnd && courseEnd < now),
       isRegistrationClosed: !!regEnd && regEnd < now,
       isRegistrationNotStarted: !!regStart && regStart > now,
     };
@@ -347,7 +355,9 @@ export default function CourseDetail() {
     if (!course) return;
 
     try {
-      const { enrolled, status: enrollStatus } = await checkUserEnrollment(course.id);
+      const { enrolled, status: enrollStatus } = await checkUserEnrollment(
+        course.id,
+      );
       setCourse({
         ...course,
         userEnrolled: enrolled,
@@ -397,7 +407,13 @@ export default function CourseDetail() {
   }
 
   const imageUrl = getImageUrl(course.image || course.cover_image);
-  const { isFull, isPast, isActive, isRegistrationClosed, isRegistrationNotStarted } = status;
+  const {
+    isFull,
+    isPast,
+    isActive,
+    isRegistrationClosed,
+    isRegistrationNotStarted,
+  } = status;
 
   const isPending = course.enrollmentStatus === "PENDING";
   const isWaiting = course.enrollmentStatus === "WAITING";
