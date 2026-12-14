@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin, Send, MessageCircle, Heart } from "lucide-react";
 import { useSettings } from "../../contexts/SettingsContext";
 import { toast } from "sonner";
-import { EnamadSeal } from "../ui/EnamadSeal";
+import  EnamadSeal  from "../ui/EnamadSeal";
 
 // آیکون اینستاگرام با SVG
 const InstagramIcon = () => (
