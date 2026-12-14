@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin, Send, MessageCircle, Heart } from "lucide-react";
 import { useSettings } from "../../contexts/SettingsContext";
 import { toast } from "sonner";
+import { EnamadSeal } from "../ui/EnamadSeal";
 
 // آیکون اینستاگرام با SVG
 const InstagramIcon = () => (
@@ -269,6 +270,9 @@ export default function Footer() {
               Supreme Tech 1405
             </span>
           </Link>
+          <div className="flex justify-center mb-4">
+            <EnamadSeal />
+          </div>
           <p className="text-[7px] md:text-xs text-gray-500 flex items-center justify-center space-x-1 rtl:space-x-reverse">
             <span>ساخته شده با</span>
             <span className="text-blue-400 inline-flex">
