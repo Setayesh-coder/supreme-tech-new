@@ -29,6 +29,7 @@ import { BlogPostSkeleton } from "../../components/skeletons/BlogPostSkeleton";
 import { getImageUrl } from "../../lib/constants";
 import { toast } from "sonner";
 import { statsAPI } from "../../lib/api/stats";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 // آیکون‌ها
 const TwitterIcon = () => (
@@ -553,9 +554,7 @@ export default function BlogPost() {
             <div className="flex flex-wrap items-center gap-4 text-sm text-gray-400 mb-6 pb-6 border-b border-white/10">
               <span className="flex items-center gap-1.5">
                 <Calendar size={16} />
-                {post.created_at
-                  ? new Date(post.created_at).toLocaleDateString("fa-IR")
-                  : "نامشخص"}
+                {post.created_at ? formatTehranDate(post.created_at) : "نامشخص"}
               </span>
               <span className="flex items-center gap-1.5">
                 <Eye size={16} />

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { showConfirmToast } from "../../../components/ui/confirm-toast";
+import { formatTehranDateTime } from "../../../shared/lib/dateTime";
 
 interface Event {
   id: string;
@@ -42,7 +43,6 @@ interface Event {
   };
 }
 
-
 const getImageUrl = (imagePath?: string) => {
   if (!imagePath) return null;
   if (imagePath.startsWith("http")) return imagePath;
@@ -54,14 +54,8 @@ const getImageUrl = (imagePath?: string) => {
 
 // ✅ تابع formatDate
 const formatDate = (dateString: string) => {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("fa-IR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  if (!dateString) return "نامشخص";
+  return formatTehranDateTime(dateString);
 };
 
 export default function EventList() {

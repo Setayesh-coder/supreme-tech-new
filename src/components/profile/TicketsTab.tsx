@@ -20,6 +20,7 @@ import {
 import { ticketsAPI } from "../../lib/api/tickets";
 import type { Ticket as TicketType, TicketMessage } from "../../types/ticket";
 import { toast } from "sonner";
+import { formatTehranDateTime } from "../../shared/lib/dateTime";
 
 interface TicketsTabProps {
   tickets: TicketType[];
@@ -93,19 +94,8 @@ export function TicketsTab({
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
-    try {
-      return new Date(dateString).toLocaleDateString("fa-IR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return "-";
-    }
+    return formatTehranDateTime(dateString);
   };
-
   const fetchTicketMessages = async (ticketId: string) => {
     setMessagesLoading(true);
     try {

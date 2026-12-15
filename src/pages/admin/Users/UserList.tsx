@@ -7,6 +7,7 @@ import { GlassButton } from "../../../components/ui/GlassButton";
 import { usersAPI } from "../../../lib/api/users";
 import { downloadFile } from "../../../lib/api/downloads";
 // import { authAPI } from "../../../lib/api";
+import { formatTehranDate } from "../../../shared/lib/dateTime";
 import {
   Users,
   Search,
@@ -197,11 +198,7 @@ export default function UserList() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return formatTehranDate(dateString);
   };
 
   const getMemberSince = (dateString: string) => {

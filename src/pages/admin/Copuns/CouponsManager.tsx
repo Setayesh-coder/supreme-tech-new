@@ -5,6 +5,10 @@ import { LiquidGlassCard } from "../../../components/ui/LiquidGlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 import { AdminLayout } from "../../../components/admin/AdminLayout";
 import { PersianDatePicker } from "../../../components/ui/PersianDatePicker";
+import {
+  toTehranIso,
+  formatTehranDateTime,
+} from "../../../shared/lib/dateTime";
 import { toast } from "sonner";
 import {
   Plus,
@@ -162,7 +166,7 @@ export default function CouponsManager() {
         discount_type: formData.discount_type,
         discount_value: formData.discount_value,
         max_uses: formData.max_uses,
-        expires_at: formData.expires_at,
+        expires_at: toTehranIso(formData.expires_at),
         min_order_amount: formData.min_order_amount || 0,
         max_discount_amount: formData.max_discount_amount || 0,
         max_uses_per_user: formData.max_uses_per_user || 1,
@@ -268,13 +272,7 @@ export default function CouponsManager() {
 
   const formatDate = (date: string) => {
     if (!date) return "نامشخص";
-    return new Date(date).toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatTehranDateTime(date);
   };
 
   const isExpired = (expiresAt: string) => {

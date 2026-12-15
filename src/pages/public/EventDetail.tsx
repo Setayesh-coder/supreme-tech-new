@@ -28,6 +28,7 @@ import { EventDetailSkeleton } from "../../components/skeletons/EventDetailSkele
 import CountdownTimer from "../../components/ui/CountdownTimer";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { formatTehranDateTime } from "../../shared/lib/dateTime";
 
 interface Event {
   id: string;
@@ -53,7 +54,6 @@ interface Event {
     enrollments: number;
   };
 }
-
 
 const getImageUrl = (imagePath?: string) => {
   if (!imagePath) return null;
@@ -202,14 +202,7 @@ export default function EventDetail() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "نامشخص";
-    const date = new Date(dateString);
-    return date.toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatTehranDateTime(dateString);
   };
 
   if (loading) {

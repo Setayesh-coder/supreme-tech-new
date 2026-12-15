@@ -8,6 +8,7 @@ import { eventsAPI } from "../../../lib/api/events";
 import { uploadAPI } from "../../../lib/api/upload";
 import { ArrowLeft, Save, X, Upload, Loader2 } from "lucide-react";
 import { PersianDatePicker } from "../../../components/ui/PersianDatePicker";
+import { fromTehranIso, toTehranIso } from "../../../shared/lib/dateTime";
 
 export default function EventEdit() {
   const { id } = useParams<{ id: string }>();
@@ -48,8 +49,8 @@ export default function EventEdit() {
           description: data.description || "",
           content: data.content || "",
           // date: data.date ? new Date(data.date).toISOString().slice(0, 16) : "",
-          start_date: data.start_date,
-          end_date: data.end_date,
+          start_date: fromTehranIso(data.start_date),
+          end_date: fromTehranIso(data.end_date),
           duration: data.duration || "",
           capacity: data.capacity?.toString() || "",
           price: data.price?.toString() || "0",
@@ -191,8 +192,8 @@ export default function EventEdit() {
         description: formData.description.trim(),
         content: formData.content?.trim() || "",
         // date: new Date(formData.date).toISOString(),
-        start_date: formData.start_date,
-        end_date: formData.end_date,
+        start_date: toTehranIso(formData.start_date),
+        end_date: toTehranIso(formData.end_date),
         duration: formData.duration?.trim() || "",
         capacity: capacity,
         price: price,

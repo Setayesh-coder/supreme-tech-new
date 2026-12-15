@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatTehranDate } from "../../../shared/lib/dateTime";
 
 export default function BlogListAdmin() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -71,11 +72,7 @@ export default function BlogListAdmin() {
 
   const formatDate = (date: string | null) => {
     if (!date) return "نامشخص";
-    return new Date(date).toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return formatTehranDate(date);
   };
 
   if (loading) {

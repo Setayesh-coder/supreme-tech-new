@@ -23,6 +23,7 @@ import {
 // import { CoursesSkeleton } from "../../components/skeletons/CourseSkeletons";
 import SectionHeader from "../../components/ui/SectionHeader";
 import { motion, AnimatePresence } from "framer-motion";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 /* ============================================================
    Types
@@ -76,12 +77,7 @@ const getImageUrl = (imagePath?: string) => {
 
 const formatDate = (dateString?: string) => {
   if (!dateString) return "نامشخص";
-  const date = new Date(dateString);
-  return date.toLocaleDateString("fa-IR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  return formatTehranDate(dateString);
 };
 
 const formatPrice = (price?: number) => {

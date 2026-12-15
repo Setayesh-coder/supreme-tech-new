@@ -24,6 +24,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatTehranDate } from "../../../shared/lib/dateTime";
 
 // ✅ تایپ توسعه‌یافته برای نمایش در لیست (با فیلدهای اضافی از API)
 interface EmployeeListItem extends EmployeePublic {
@@ -309,10 +310,7 @@ export default function EmployeeList() {
                       {employee.created_at && (
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
-                          عضو از{" "}
-                          {new Date(employee.created_at).toLocaleDateString(
-                            "fa-IR",
-                          )}
+                          عضو از {formatTehranDate(employee.created_at)}
                         </span>
                       )}
                       <span className="flex items-center gap-1">

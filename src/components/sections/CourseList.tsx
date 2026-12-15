@@ -32,6 +32,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { SafeImage } from "../ui/SafeImage";
+import {
+  formatTehranDate,
+  formatTehranDateTime,
+} from "../../shared/lib/dateTime";
 
 // ============================================================
 // ✅ اینترفیس‌ها
@@ -309,7 +313,7 @@ const GridCourseCard = ({
                             {session.title}
                           </h6>
                           <span className="text-xs text-gray-500">
-                            {new Date(session.date).toLocaleDateString("fa-IR")}
+                            {formatTehranDate(session.date)}
                           </span>
                         </div>
                         {session.meetingLink && (
@@ -742,18 +746,10 @@ export default function CourseList({ eventId, eventTitle }: CourseListProps) {
     return `${price.toLocaleString()} تومان`;
   }, []);
 
-  const formatDate = useCallback((dateString?: string) => {
+  const formatDate = (dateString: string) => {
     if (!dateString) return "نامشخص";
-    try {
-      return new Date(dateString).toLocaleDateString("fa-IR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return "نامشخص";
-    }
-  }, []);
+    return formatTehranDateTime(dateString);
+  };
 
   const getDiscountInfo = useCallback((course: Course) => {
     const discountAmount = Math.max(

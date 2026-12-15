@@ -1,4 +1,5 @@
 // src/components/admin/DailyChart.tsx
+import { formatTehranTime } from "../../shared/lib/dateTime";
 import { LiquidGlassCard } from "../ui/LiquidGlassCard";
 import { Eye, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
@@ -111,16 +112,20 @@ export function DailyChart({
         <div className="flex items-end gap-1 h-48">
           {data.map((day, index) => {
             const height = (day.views / maxViews) * 100;
-            const date = new Date(day.date);
-            const dayName = weekDays[date.getDay()];
-            const dayNumber = date.getDate();
+
+            // استخراج مستقیم تاریخ برای جلوگیری از جابه‌جایی روز
+            const [, month, dayNumber] = day.date.split("-").map(Number);
+            const [year] = day.date.split("-").map(Number);
+
+            const date = new Date(Date.UTC(year, month - 1, dayNumber));
+            const dayName = weekDays[(date.getUTCDay() + 1) % 7];
 
             return (
               <div
                 key={index}
-                className="flex-1 flex flex-col items-center gap-1 group"
+                className="flex-1 h-full min-w-0 flex flex-col items-center gap-1 group"
               >
-                <div className="relative w-full">
+                <div className="w-full flex-1 flex items-end">
                   <div
                     className="w-full bg-gradient-to-t from-blue-500/60 to-blue-400/40 rounded-t hover:from-blue-400 hover:to-blue-300 transition-all duration-300 group-hover:scale-y-110 origin-bottom cursor-pointer"
                     style={{ height: `${Math.max(height, 3)}%` }}
@@ -135,7 +140,8 @@ export function DailyChart({
                     </div>
                   </div>
                 </div>
-                <div className="text-center mt-1">
+
+                <div className="text-center mt-1 shrink-0">
                   <span className="text-[10px] text-gray-500 block">
                     {dayNumber}
                   </span>
@@ -148,7 +154,9 @@ export function DailyChart({
       </div>
 
       <div className="mt-4 pt-4 border-t border-white/5 flex justify-between text-xs text-gray-500">
-        <span>آخرین بروزرسانی: {new Date().toLocaleTimeString("fa-IR")}</span>
+        <span>
+          آخرین بروزرسانی: {formatTehranTime(new Date().toISOString())}
+        </span>
         <span>بیشترین بازدید: {maxViews.toLocaleString()}</span>
       </div>
     </LiquidGlassCard>

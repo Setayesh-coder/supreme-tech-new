@@ -22,7 +22,7 @@ import {
   Download,
 } from "lucide-react";
 import { toast } from "sonner";
-
+import { formatTehranDate } from "../../../shared/lib/dateTime";
 // ✅ تایپ ثبت‌نام مطابق با بک‌اند
 interface Enrollment {
   id: string;
@@ -206,7 +206,7 @@ export default function EventEnrollments() {
       e.user?.email || "-",
       getStatusBadge(e.status).label,
       getPaymentBadge(e.payment_status || "PENDING").label,
-      new Date(e.created_at || Date.now()).toLocaleDateString("fa-IR"),
+      formatTehranDate(e.created_at || new Date().toISOString()),
     ]);
 
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -355,9 +355,9 @@ export default function EventEnrollments() {
                           )}
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" />
-                            {new Date(
-                              enrollment.created_at || Date.now(),
-                            ).toLocaleDateString("fa-IR")}
+                            {formatTehranDate(
+                              enrollment.created_at || new Date().toISOString(),
+                            )}
                           </span>
                         </div>
                       </div>

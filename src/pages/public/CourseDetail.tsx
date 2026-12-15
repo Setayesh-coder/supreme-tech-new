@@ -39,6 +39,7 @@ import { motion } from "framer-motion";
 import { EventDetailSkeleton } from "../../components/skeletons/EventDetailSkeleton";
 import CoursePreRegisterModal from "../../components/course/CoursePreRegisterModal";
 import { linkify } from "../../lib/linkify";
+import { formatTehranDate, formatTehranTime } from "../../shared/lib/dateTime";
 
 // ✅ تایپ Course با فیلدهای صحیح
 interface Course {
@@ -117,48 +118,17 @@ const hasTimeComponent = (dateString?: string) => {
 
 const formatDate = (dateString?: string) => {
   if (!dateString) return "نامشخص";
-  try {
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return "نامشخص";
 
-    const datePart = date.toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      timeZone: "Asia/Tehran",
-    });
+  const datePart = formatTehranDate(dateString);
 
-    if (!hasTimeComponent(dateString)) {
-      return datePart;
-    }
+  if (datePart === "—") return "نامشخص";
 
-    let hours = "";
-    let minutes = "";
-
-    // حالت ISO: 2024-05-10T14:30:00 یا 2024-05-10 14:30:00
-    const isoMatch = dateString.match(/[T\s](\d{1,2}):(\d{2})/);
-    if (isoMatch) {
-      hours = isoMatch[1].padStart(2, "0");
-      minutes = isoMatch[2];
-    } else {
-      // حالت فقط ساعت: 14:30
-      const timeOnlyMatch = dateString.match(/^(\d{1,2}):(\d{2})/);
-      if (timeOnlyMatch) {
-        hours = timeOnlyMatch[1].padStart(2, "0");
-        minutes = timeOnlyMatch[2];
-      }
-    }
-
-    if (!hours) {
-      return datePart;
-    }
-
-    return `${datePart} - ساعت ${hours}:${minutes}`;
-  } catch {
-    return "نامشخص";
+  if (!hasTimeComponent(dateString)) {
+    return datePart;
   }
-};
 
+  return `${datePart} - ساعت ${formatTehranTime(dateString)}`;
+};
 const formatPrice = (price: number) => {
   if (price === 0) return "رایگان";
   return `${price.toLocaleString()} تومان`;
@@ -673,12 +643,26 @@ export default function CourseDetail() {
                   {course.sessions && course.sessions.length > 0 ? (
                     <div className="space-y-3">
                       {course.sessions.map((session, index) => {
-                        const isSessionPast =
-                          new Date(session.date) < new Date();
-                        const isSessionToday =
-                          new Date(session.date).toDateString() ===
-                          new Date().toDateString();
+                        const sessionDate = new Date(session.date);
+                        const now = new Date();
 
+                        const isSessionPast =
+                          sessionDate.getTime() < now.getTime();
+
+                        const sessionTehranDate =
+                          sessionDate.toLocaleDateString("en-CA", {
+                            timeZone: "Asia/Tehran",
+                          });
+
+                        const todayTehranDate = now.toLocaleDateString(
+                          "en-CA",
+                          {
+                            timeZone: "Asia/Tehran",
+                          },
+                        );
+
+                        const isSessionToday =
+                          sessionTehranDate === todayTehranDate;
                         const isLocked = isWaiting;
 
                         return (

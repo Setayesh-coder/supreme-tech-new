@@ -20,6 +20,7 @@ import {
 import { EventsSkeleton } from "../../components/skeletons/EventSkeletons";
 import SectionHeader from "../../components/ui/SectionHeader";
 import { motion, AnimatePresence } from "framer-motion";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 interface Event {
   id: string;
@@ -40,7 +41,6 @@ interface Event {
   };
 }
 
-
 const getImageUrl = (imagePath?: string) => {
   if (!imagePath) return null;
   if (imagePath.startsWith("http")) return imagePath;
@@ -50,14 +50,9 @@ const getImageUrl = (imagePath?: string) => {
   return `/${imagePath}`;
 };
 
-const formatDate = (dateString: string) => {
+const formatDate = (dateString?: string) => {
   if (!dateString) return "نامشخص";
-  const date = new Date(dateString);
-  return date.toLocaleDateString("fa-IR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  return formatTehranDate(dateString);
 };
 
 export default function Events() {

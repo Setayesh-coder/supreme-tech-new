@@ -19,6 +19,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { showConfirmToast } from "../../ui/confirm-toast";
+import {
+  formatTehranDate,
+  formatTehranDateTime,
+} from "../../../shared/lib/dateTime";
 
 // ✅ تایپ‌های محلی برای UI
 interface MessageUI extends Message {
@@ -252,9 +256,7 @@ export default function MessageList() {
                         </p>
                       </div>
                       <div className="text-xs text-gray-500 shrink-0">
-                        {new Date(message.created_at).toLocaleDateString(
-                          "fa-IR",
-                        )}
+                        {formatTehranDate(message.created_at)}
                       </div>
                     </div>
                   </LiquidGlassCard>
@@ -329,9 +331,7 @@ export default function MessageList() {
                   <div className="flex items-center gap-2 text-white/50">
                     <Calendar size={16} />
                     <span>
-                      {new Date(selectedMessage.created_at).toLocaleString(
-                        "fa-IR",
-                      )}
+                      {formatTehranDateTime(selectedMessage.created_at)}
                     </span>
                   </div>
                 </div>

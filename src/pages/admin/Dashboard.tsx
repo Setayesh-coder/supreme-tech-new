@@ -20,6 +20,7 @@ import {
   Activity,
   BarChart3,
 } from "lucide-react";
+import { formatTehranDateTime } from "../../shared/lib/dateTime";
 
 export default function Dashboard() {
   const [loading, setLoading] = useState(true);
@@ -371,9 +372,7 @@ export default function Dashboard() {
                               </span>
                               <span className="text-gray-500 text-xs">
                                 {event.startDate
-                                  ? new Date(
-                                      event.startDate,
-                                    ).toLocaleDateString("fa-IR")
+                                  ? formatTehranDateTime(event.startDate)
                                   : ""}
                               </span>
                             </div>

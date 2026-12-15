@@ -3,6 +3,7 @@ import React from "react";
 import { LiquidGlassCard } from "../ui/LiquidGlassCard";
 import { Trash2, Calendar, Wallet, ShoppingCart } from "lucide-react";
 import type { DisplayCartItem } from "../../types/cart";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 interface CartItemProps {
   item: Partial<DisplayCartItem> & {
@@ -70,7 +71,7 @@ export const CartItemComponent: React.FC<CartItemProps> = ({
           <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-gray-400">
             <span className="flex items-center gap-1">
               <Calendar className="w-3 h-3" />
-              {date ? new Date(date).toLocaleDateString("fa-IR") : "نامشخص"}
+              {date ? formatTehranDate(date) : "نامشخص"}{" "}
             </span>
             <span className="flex items-center gap-1 text-blue-400 font-medium">
               <Wallet className="w-3 h-3" />

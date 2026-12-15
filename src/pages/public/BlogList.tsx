@@ -20,6 +20,7 @@ import {
 import { BlogListSkeleton } from "../../components/skeletons/BlogListSkeleton";
 import SectionHeader from "../../components/ui/SectionHeader";
 import { getImageUrl } from "../../lib/constants";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 const PAGE_SIZE = 10;
 
@@ -225,9 +226,7 @@ export default function BlogList() {
                       <span className="flex items-center gap-1">
                         <Calendar size={14} />
                         {post.created_at
-                          ? new Date(post.created_at).toLocaleDateString(
-                              "fa-IR",
-                            )
+                          ? formatTehranDate(post.created_at)
                           : "نامشخص"}
                       </span>
                       <span className="flex items-center gap-1">

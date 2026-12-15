@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatTehranDate } from "../../../shared/lib/dateTime";
 
 interface Course {
   id: string;
@@ -110,11 +111,7 @@ export default function CourseList() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    return formatTehranDate(dateString);
   };
 
   const filteredCourses = courses.filter(

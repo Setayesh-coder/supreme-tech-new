@@ -16,6 +16,7 @@ import {
   Shield,
   Calendar,
 } from "lucide-react";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 interface AdminProfile {
   id: string;
@@ -227,10 +228,7 @@ export default function AdminProfile() {
                   <span>{roleLabels[admin.role] || admin.role}</span>
                   <span className="text-white/20">|</span>
                   <Calendar size={14} />
-                  <span>
-                    عضو از{" "}
-                    {new Date(admin.createdAt).toLocaleDateString("fa-IR")}
-                  </span>
+                  <span>عضو از {formatTehranDate(admin.createdAt)} </span>
                 </div>
               </div>
             </div>

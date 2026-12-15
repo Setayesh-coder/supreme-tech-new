@@ -8,7 +8,7 @@ import { coursesAPI, generateSlug } from "../../../lib/api/courses";
 import { eventsAPI } from "../../../lib/api/events";
 import { uploadAPI } from "../../../lib/api/upload";
 import { PersianDatePicker } from "../../../components/ui/PersianDatePicker";
-import { toTehranIso } from "../../../shared/lib/dateTime";
+import { toTehranIso, fromTehranIso } from "../../../shared/lib/dateTime";
 import {
   ArrowLeft,
   Save,
@@ -90,9 +90,11 @@ export default function CourseEdit() {
           duration_hours: course.duration_hours || 0,
           is_active: course.is_active !== undefined ? course.is_active : true,
           event_id: course.event_id || "",
-          registration_start_date: course.registration_start_date || "",
-          registration_end_date: course.registration_end_date || "",
-          class_start_date: course.class_start_date || "",
+          registration_start_date: fromTehranIso(
+            course.registration_start_date,
+          ),
+          registration_end_date: fromTehranIso(course.registration_end_date),
+          class_start_date: fromTehranIso(course.class_start_date),
           sort_order: (course as any).sort_order || 0,
         });
 

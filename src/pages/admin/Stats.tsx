@@ -20,6 +20,7 @@ import {
   Calendar,
   Activity,
 } from "lucide-react";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 interface PageStat {
   path: string;
@@ -319,22 +320,21 @@ export default function Stats() {
                         return (
                           <div
                             key={index}
-                            className="flex-1 flex flex-col items-center gap-1 group"
+                            className="flex-1 h-full flex flex-col items-center gap-1 group"
                           >
-                            <div
-                              className="w-full bg-blue-500/50 rounded-t hover:bg-blue-400 transition-all duration-300 relative group-hover:scale-y-110 origin-bottom"
-                              style={{ height: `${Math.max(height, 5)}%` }}
-                            >
-                              <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                                {day.views.toLocaleString()} بازدید
+                            <div className="w-full flex-1 flex items-end">
+                              <div
+                                className="w-full bg-blue-500/50 rounded-t hover:bg-blue-400 transition-all duration-300 relative group-hover:scale-y-110 origin-bottom"
+                                style={{ height: `${Math.max(height, 5)}%` }}
+                              >
+                                <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                                  {day.views.toLocaleString()} بازدید
+                                </div>
                               </div>
+                              <span className="text-[10px] text-gray-500">
+                                {formatTehranDate(day.date)}
+                              </span>
                             </div>
-                            <span className="text-[10px] text-gray-500">
-                              {new Date(day.date).toLocaleDateString("fa-IR", {
-                                day: "2-digit",
-                                month: "2-digit",
-                              })}
-                            </span>
                           </div>
                         );
                       })}
@@ -569,9 +569,7 @@ export default function Stats() {
                                   </span>
                                   <span className="text-gray-500 text-xs">
                                     {event.startDate
-                                      ? new Date(
-                                          event.startDate,
-                                        ).toLocaleDateString("fa-IR")
+                                      ? formatTehranDate(event.startDate)
                                       : "نامشخص"}
                                   </span>
                                 </div>

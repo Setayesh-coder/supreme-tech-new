@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { showConfirmToast } from "../../../components/ui/confirm-toast";
+import { formatTehranDateTime } from "../../../shared/lib/dateTime";
 
 interface User {
   id: string;
@@ -417,14 +418,7 @@ export default function CourseEnrollments() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "نامشخص";
-    const date = new Date(dateString);
-    return date.toLocaleDateString("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return formatTehranDateTime(dateString);
   };
 
   if (loading) {

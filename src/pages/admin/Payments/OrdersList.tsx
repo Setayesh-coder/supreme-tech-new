@@ -26,6 +26,7 @@ import {
   Timer,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatTehranDateTime } from "../../../shared/lib/dateTime";
 
 interface OrderWithUser extends Order {
   user: {
@@ -351,20 +352,8 @@ export default function OrdersList() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "نامشخص";
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString("fa-IR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return "نامشخص";
-    }
+    return formatTehranDateTime(dateString);
   };
-
   const formatPrice = (price: number) => {
     if (!price && price !== 0) return "نامشخص";
     if (price === 0) return "رایگان";

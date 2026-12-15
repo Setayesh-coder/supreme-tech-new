@@ -7,6 +7,7 @@ import { GlassButton } from "../../../components/ui/GlassButton";
 import { eventsAPI, generateSlug } from "../../../lib/api/events";
 import { uploadAPI } from "../../../lib/api/upload";
 import { PersianDatePicker } from "../../../components/ui/PersianDatePicker";
+import { toTehranIso } from "../../../shared/lib/dateTime";
 import { Upload, X, Loader2, ArrowLeft } from "lucide-react";
 import { toast } from "../../../hooks/use-toast";
 
@@ -109,8 +110,8 @@ export default function EventCreate() {
         slug: slug,
         description: formData.description.trim(),
         content: formData.content?.trim() || "",
-        start_date: formData.start_date,
-        end_date: formData.end_date,
+        start_date: toTehranIso(formData.start_date),
+        end_date: toTehranIso(formData.end_date),
         duration: formData.duration?.trim() || "",
         capacity: capacity,
         price: price,

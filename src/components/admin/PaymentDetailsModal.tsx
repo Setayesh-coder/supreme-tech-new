@@ -29,6 +29,7 @@ import { GlassButton } from "../ui/GlassButton";
 import { paymentsAPI } from "../../lib/api/payment";
 import type { Enrollment, BalePaymentCallback } from "../../types/cart";
 import { toast } from "sonner";
+import { formatTehranDateTime } from "../../shared/lib/dateTime";
 
 interface PaymentDetailsModalProps {
   isOpen: boolean;
@@ -227,20 +228,8 @@ export default function PaymentDetailsModal({
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "نامشخص";
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString("fa-IR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return "نامشخص";
-    }
+    return formatTehranDateTime(dateString);
   };
-
   const formatPrice = (price?: number) => {
     if (!price && price !== 0) return "نامشخص";
     if (price === 0) return "رایگان";

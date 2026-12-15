@@ -36,6 +36,7 @@ import {
   User,
 } from "lucide-react";
 import { authAPI } from "../../lib/api";
+import { formatTehranDate } from "../../shared/lib/dateTime";
 
 // ============================================================
 // ✅ تایپ‌ها
@@ -299,15 +300,7 @@ export default function Profile() {
   // ============== Helper Functions ==============
   const formatDate = useCallback((dateString: string) => {
     if (!dateString) return "نامشخص";
-    try {
-      return new Date(dateString).toLocaleDateString("fa-IR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    } catch {
-      return "نامشخص";
-    }
+    return formatTehranDate(dateString);
   }, []);
 
   const formatPrice = useCallback((price: number) => {

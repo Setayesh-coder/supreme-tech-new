@@ -18,6 +18,7 @@ import {
   Hash,
 } from "lucide-react";
 import { toast } from "sonner";
+import { formatTehranDateTime } from "../shared/lib/dateTime";
 
 export default function TicketDetail() {
   const { id } = useParams<{ id: string }>();
@@ -108,17 +109,7 @@ export default function TicketDetail() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
-    try {
-      return new Date(dateString).toLocaleDateString("fa-IR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return "-";
-    }
+    return formatTehranDateTime(dateString);
   };
 
   // ✅ دریافت نام کاربر

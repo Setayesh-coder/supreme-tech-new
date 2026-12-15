@@ -31,20 +31,29 @@ const persianWeekDays = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
 
 const persianToGregorian = (persianDate: string): string => {
   if (!persianDate) return "";
-  if (persianDate.includes("T") || persianDate.includes("-"))
+
+  if (persianDate.includes("T") || persianDate.includes("-")) {
     return persianDate;
+  }
 
   try {
     const [jy, jm, jd] = persianDate.split("/").map(Number);
-    if (isNaN(jy) || isNaN(jm) || isNaN(jd)) return persianDate;
+
+    if (
+      !Number.isInteger(jy) ||
+      !Number.isInteger(jm) ||
+      !Number.isInteger(jd) ||
+      jm < 1 ||
+      jm > 12 ||
+      jd < 1 ||
+      jd > 31
+    ) {
+      return persianDate;
+    }
 
     const { gy, gm, gd } = toGregorian(jy, jm, jd);
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2, "0");
-    const m = String(now.getMinutes()).padStart(2, "0");
-    const s = String(now.getSeconds()).padStart(2, "0");
 
-    return `${gy}-${String(gm).padStart(2, "0")}-${String(gd).padStart(2, "0")}T${h}:${m}:${s}`;
+    return `${gy}-${String(gm).padStart(2, "0")}-${String(gd).padStart(2, "0")}T00:00:00`;
   } catch (error) {
     console.error("Error converting persian to gregorian:", error);
     return persianDate;
@@ -56,14 +65,18 @@ const gregorianToPersian = (gregorianDate: string): string => {
   if (gregorianDate.includes("/")) return gregorianDate;
 
   try {
-    const date = new Date(gregorianDate);
-    if (isNaN(date.getTime())) return gregorianDate;
+    const match = gregorianDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
-    const gy = date.getFullYear();
-    const gm = date.getMonth() + 1;
-    const gd = date.getDate();
+    if (!match) return gregorianDate;
 
-    const { jy, jm, jd } = toJalaali(gy, gm, gd);
+    const [, year, month, day] = match;
+
+    const { jy, jm, jd } = toJalaali(
+      Number(year),
+      Number(month),
+      Number(day),
+    );
+
     return `${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`;
   } catch {
     return gregorianDate;
@@ -75,12 +88,22 @@ const getCurrentPersianDate = (): {
   month: number;
   day: number;
 } => {
-  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const get = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value);
+
   const { jy, jm, jd } = toJalaali(
-    now.getFullYear(),
-    now.getMonth() + 1,
-    now.getDate(),
+    get("year"),
+    get("month"),
+    get("day"),
   );
+
   return { year: jy, month: jm, day: jd };
 };
 
@@ -89,27 +112,32 @@ const getCurrentPersianDateString = (): string => {
   return `${year}/${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
 };
 
-const getDaysInMonth = (year: number, month: number) => {
-  const daysInMonth = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
-  if (month !== 12) return daysInMonth[month - 1];
-  const isLeap =
-    year % 33 === 1 || year % 33 === 2 || year % 33 === 3 || year % 33 === 29;
-  return isLeap ? 30 : 29;
+const getDaysInMonth = (year: number, month: number): number => {
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+
+  const first = toGregorian(year, month, 1);
+  const next = toGregorian(nextYear, nextMonth, 1);
+
+  const firstTimestamp = Date.UTC(first.gy, first.gm - 1, first.gd);
+  const nextTimestamp = Date.UTC(next.gy, next.gm - 1, next.gd);
+
+  return (nextTimestamp - firstTimestamp) / 86400000;
 };
 
 const getFirstDayOfMonth = (year: number, month: number): number => {
   const { gy, gm, gd } = toGregorian(year, month, 1);
-  const date = new Date(gy, gm - 1, gd);
-  const day = date.getDay();
+  const day = new Date(Date.UTC(gy, gm - 1, gd)).getUTCDay();
+
   return day === 6 ? 0 : day + 1;
 };
 
 const extractTime = (isoDate: string): string => {
   if (!isoDate) return "00:00";
-  if (isoDate.includes("T")) {
-    return isoDate.split("T")[1].substring(0, 5);
-  }
-  return "00:00";
+
+  const match = isoDate.match(/T(\d{2}:\d{2})/);
+
+  return match ? match[1] : "00:00";
 };
 
 export const PersianDatePicker = ({

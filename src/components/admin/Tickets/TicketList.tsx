@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { AdminLayout } from "../AdminLayout";
 import { toast } from "sonner";
+import { formatTehranDateTime } from "../../../shared/lib/dateTime";
 
 export default function TicketList() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -177,19 +178,8 @@ export default function TicketList() {
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
-    try {
-      return new Date(dateString).toLocaleDateString("fa-IR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return "-";
-    }
+    return formatTehranDateTime(dateString);
   };
-
   // ✅ دریافت نام کاربر
   const getUserName = (ticket: Ticket) => {
     if (ticket.creator?.name) return ticket.creator.name;
